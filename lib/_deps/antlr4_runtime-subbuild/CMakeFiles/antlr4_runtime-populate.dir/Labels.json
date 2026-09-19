@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/CMakeFiles/antlr4_runtime-populate"
+		},
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/CMakeFiles/antlr4_runtime-populate.rule"
+		},
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/CMakeFiles/antlr4_runtime-populate-complete.rule"
+		},
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-install.rule"
+		},
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-mkdir.rule"
+		},
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-download.rule"
+		},
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-update.rule"
+		},
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-patch.rule"
+		},
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-configure.rule"
+		},
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-build.rule"
+		},
+		{
+			"file" : "/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-test.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"antlr4_runtime-populate"
+		],
+		"name" : "antlr4_runtime-populate"
+	}
+}

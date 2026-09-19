@@ -1,0 +1,4 @@
+def function 
+	for(var x = 3; x ; x = x-1)
+		print(5)
+	break

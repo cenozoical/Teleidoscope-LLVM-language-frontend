@@ -1,0 +1,25 @@
+def function (x , y, z)
+	var d = 23;
+	for (var d = 15;d; d = d - 5)
+		print "Just looping\n"
+	if (d  == x)
+		print "greetings from if"
+	else
+		if(x == 5) print "greetings from else"				
+	return 5
+def main()
+	var x = 2;
+	print "please type in a number"
+	read x;
+	function(2,2,2)
+	print 444
+	print nan
+	for(;5;)
+		print "Please type the number 23"
+		
+		read x;
+		if(x == 23) break;
+		else 
+			if (x == nan) print "Input is not a number"
+	print x;
+	print 2 + 6 * 5;

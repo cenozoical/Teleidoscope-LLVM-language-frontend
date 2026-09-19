@@ -1,0 +1,14 @@
+# Target labels
+ antlr4_runtime-populate
+# Source files and their labels
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/CMakeFiles/antlr4_runtime-populate
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/CMakeFiles/antlr4_runtime-populate.rule
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/CMakeFiles/antlr4_runtime-populate-complete.rule
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-install.rule
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-mkdir.rule
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-download.rule
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-update.rule
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-patch.rule
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-configure.rule
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-build.rule
+/home/vuk/Teleidoscope/compiler/_deps/antlr4_runtime-subbuild/antlr4_runtime-populate-prefix/src/antlr4_runtime-populate-stamp/antlr4_runtime-populate-test.rule

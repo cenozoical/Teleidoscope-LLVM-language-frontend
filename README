@@ -1,0 +1,18 @@
+This is the repository for Teleidoscope compiler.
+
+Inspired by LLVM.org Keleidoscope tutorial, Teleidoscope is a procedural language that supports real number calcualations. With Python-esque syntax, it features primitive read/print statements and more. In this implementation it is realized as a statically linked language (linking it with other non-Teleidoscope-originated ELF files is allowed).
+
+Specifying the compiler target architecture is done by defining the MANUAL_TARGET_TRIPLE variable value in CMakeLists.txt (e.g. "aarch64-apple-darwin" for Apple Silicon (M1/M2/M3) macOS), otherwise it targets the architecture it runs on.
+
+The project was build on Ubuntu 20.04. Install commands recommended:
+
+sudo apt install build-essential
+pip install antlr4-tools 
+wget https://llvm.org
+chmod +x llvm.sh
+sudo ./llvm.sh 18
+sudo apt-get install -y llvm-18-dev
+sudo apt install cmake
+
+
+
