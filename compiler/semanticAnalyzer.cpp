@@ -15,10 +15,14 @@ bool semanticAnalyzer::traverseParseTree(antlr4::tree::ParseTree *root) {
      visit(root);
      return !erroneous;
 }
-
+//prints error in red
 void semanticAnalyzer::printError (const size_t line, const size_t column, const std::string message) const {
-     std::cerr << "Error at " << std::to_string(line) << ", " << std::to_string(column)<< ": " << message << std::endl;
+     std::cerr << "\033[31mError at " << std::to_string(line) << ", " << std::to_string(column)<< ": " << message << "\033[0m"<< std::endl;
  }
+//prints warning in yellow
+void semanticAnalyzer::printWarning (const size_t line, const size_t column, const std::string message) const {
+    std::cerr << "\033[33mWarning at " << std::to_string(line) << ", " << std::to_string(column)<< ": " << message  << "\033[0m"<< std::endl;
+}
 std::any semanticAnalyzer::visitProg(teleidoscope_rulesParser::ProgContext *context) {
     visitChildren(context);
     return std::any{};
@@ -27,23 +31,23 @@ std::any semanticAnalyzer::visitProg(teleidoscope_rulesParser::ProgContext *cont
 std::any semanticAnalyzer::visitDefinition(teleidoscope_rulesParser::DefinitionContext *context) {
 
      currentDefinition = context;
+
      visit(context->functionSignature());
      if ( const auto &entry = context->functionSignature()->entry; !entry.empty()) {
          const std::unordered_map<std::string,int> oldTable = symbol_table;
          for (auto *var : context->functionSignature()->parameters()->ID())
              symbol_table[var->getText()] = scope;
          for (auto *st :context->statement()) visit(st);
-
-         if (!returns && !context->recursiveRvalueCalls.empty()) {
-             erroneous = true;
+        if (returns == -1) returns = 0;
+         if (returns == 0 && !context->recursiveRvalueCalls.empty()) {
              recursionRevisit = true;
              for (auto *it: context->recursiveRvalueCalls) visit(it);
              recursionRevisit = false;
          }
 
          symbol_table = oldTable; //restore the context
-         symbol_table[entry] = returns ? 1 : 0;
-         returns = false;
+         symbol_table[entry] = returns;
+         returns = -1;
 
      }
     return std::any{};
@@ -59,7 +63,7 @@ std::any semanticAnalyzer::visitDeclaration(teleidoscope_rulesParser::Declaratio
 //returns a sybmol table key if valid, empty string if not value
 std::any semanticAnalyzer::visitFunctionSignature(teleidoscope_rulesParser::FunctionSignatureContext *context) {
     if (context->ID()->getText()  == "main") context->entry = "main";
-     else context->entry = context->ID()->getText() + std::string(".") + std::to_string(context->parameters()->ID().size());
+     else  context->entry = context->ID()->getText() + std::string(".") + std::to_string(context->parameters()->ID().size());
 
      if (symbol_table.contains(context->entry )) {
          std::string cause;
@@ -70,7 +74,7 @@ std::any semanticAnalyzer::visitFunctionSignature(teleidoscope_rulesParser::Func
             std::string("function ") + context->ID()->getText() + std::string(" already ") + cause) ;
          context->entry = "";
      }
-     else symbol_table[context->entry];
+     else symbol_table[context->entry] = 0;
      return std::any{};
 
 }
@@ -95,15 +99,18 @@ std::any semanticAnalyzer::visitVariable(teleidoscope_rulesParser::VariableConte
  }
 
 std::any semanticAnalyzer::visitAssignment(teleidoscope_rulesParser::AssignmentContext *context) {
-     if (varDef) {
-         if (symbol_table.contains(context->ID()->getText()) && symbol_table[context->ID()->getText()] == scope) {
+    bool symbol_present = symbol_table.contains(context->ID()->getText());
+    char table_entry = symbol_present? symbol_table[context->ID()->getText()] : -1;
+
+    if (varDef) {
+          if (symbol_present && table_entry == scope ) {
              erroneous = true;
              printError(context->ID()->getSymbol()->getLine(), context->ID()->getSymbol()->getCharPositionInLine(),
 std::string("variable ") + context->ID()->getText() + std::string(" already defined in this scope."));
          }
-         symbol_table[context->ID()->getText()] = scope;
+         else symbol_table[context->ID()->getText()] = scope;
      }
-     else if (!symbol_table.contains(context->ID()->getText())) {
+     else if (!symbol_present) {
          erroneous = true;
          printError(context->ID()->getSymbol()->getLine(), context->ID()->getSymbol()->getCharPositionInLine(),
     std::string("variable ") + context->ID()->getText() + std::string(" not defined."));
@@ -139,8 +146,7 @@ std::any semanticAnalyzer::visitRvalueCall(teleidoscope_rulesParser::RvalueCallC
          }
      }
      if (recursionRevisit || (!recursiveCall && symbol_table.contains(context->functionCall()->entry) && symbol_table[context->functionCall()->entry] == 0)){
-         erroneous = true;
-         printError(context->functionCall()->ID()->getSymbol()->getLine(), context->functionCall()->ID()->getSymbol()->getCharPositionInLine(),
+         printWarning(context->functionCall()->ID()->getSymbol()->getLine(), context->functionCall()->ID()->getSymbol()->getCharPositionInLine(),
     std::string("function ") + context->functionCall()->ID()->getText() + std::string(" doesn't return a value."));
      }
 
@@ -173,14 +179,21 @@ std::any semanticAnalyzer::visitReadStatement(teleidoscope_rulesParser::ReadStat
 
 std::any semanticAnalyzer::visitReturnStatement(teleidoscope_rulesParser::ReturnStatementContext *context) {
     visitChildren(context);
-     returns = true;
+     if (context->rvalue() == nullptr)
+         if (returns == 1)
+             printWarning(context->start->getLine(), context->start->getCharPositionInLine(),
+    std::string("no return value for a function that returns real number"));
+         else returns = 0;
+    else if (returns == 0)
+        printWarning(context->start->getLine(), context->start->getCharPositionInLine(),
+std::string("return value for a function with empty return statement(s)"));
+        else returns = 1;
     return std::any{};
 }
 
 
 
 std::any semanticAnalyzer::visitIfStatement(teleidoscope_rulesParser::IfStatementContext *context) {
-     const bool old_returns = returns;
      scope ++;
      const std::unordered_map<std::string,int> oldTable = symbol_table; /*
      variables introduced inside if else blocks are out of scope outside their block
@@ -196,7 +209,6 @@ std::any semanticAnalyzer::visitIfStatement(teleidoscope_rulesParser::IfStatemen
      if (context->else_single) visit(context->else_single);
 
      symbol_table = oldTable;
-     returns = old_returns;
      scope --;
 
      return std::any{};
@@ -204,7 +216,6 @@ std::any semanticAnalyzer::visitIfStatement(teleidoscope_rulesParser::IfStatemen
 
 std::any semanticAnalyzer::visitForStatement(teleidoscope_rulesParser::ForStatementContext *context) {
     const std::unordered_map<std::string, int> oldTable = symbol_table;
-     const bool old_returns = returns;
      const bool old_forLoop = forLoop;
 
      forLoop = true;
@@ -226,7 +237,6 @@ std::any semanticAnalyzer::visitForStatement(teleidoscope_rulesParser::ForStatem
          visit(statement);
 
      symbol_table = oldTable;
-     returns = old_returns;
      forLoop = old_forLoop;
      scope --;
      return std::any{};
@@ -301,9 +311,11 @@ std::any semanticAnalyzer::visitNanLiteral(teleidoscope_rulesParser::NanLiteralC
 
 //possible limit that llvm will allow
 std::any semanticAnalyzer::visitFloatLiteral(teleidoscope_rulesParser::FloatLiteralContext *context) {
-
+    std::string floatString;
+    if (context->MINUS() != nullptr) floatString.push_back('-');
+    floatString+= context->NUMBER()->getText();
      try {
-         context->literalValue = std::stod(context->NUMBER()->getText());
+         context->literalValue = std::stod(floatString);
      }
       catch (const std::out_of_range& e) {
           erroneous = true;
@@ -352,4 +364,9 @@ std::any semanticAnalyzer::visitStatement(teleidoscope_rulesParser::StatementCon
 std::any semanticAnalyzer::visitLeStatement(teleidoscope_rulesParser::LeStatementContext *context) {
      visitChildren(context);
      return {};
+}
+
+std::any semanticAnalyzer::visitParenthesizedRvalue(teleidoscope_rulesParser::ParenthesizedRvalueContext *context) {
+    visitChildren(context);
+    return {};
 }

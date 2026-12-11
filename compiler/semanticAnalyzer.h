@@ -13,9 +13,10 @@ class semanticAnalyzer : public teleidoscope_rulesVisitor {
     2 if declared extern,
     1 if it returns
     0 if doesn't return definitely
+    -
     the key is functionName.NumberOfParameters
-    for variables, value represents the scope's level of nesting
-
+    for variables, value equals to  scope's level of nesting
+    since the functions entries are not their actual names, there can never be a variable/function collision
     */
     teleidoscope_rulesParser::DefinitionContext *currentDefinition;
     bool forLoop = false; // is the visitor currently inside the forLoop
@@ -24,16 +25,16 @@ class semanticAnalyzer : public teleidoscope_rulesVisitor {
     analyzer revisits nodes that represent recursive rvalue functionCall
     */
     bool erroneous = false; //does translation unit have semanticErrors
-    bool returns = false; //does current function return a value definitely
+    char returns = -1; //current functions entry (to be) in a symbol table, -1 if not determined
     int scope = 0; //level of current scope
     bool varDef = false; /*
     true when defining a variable
     */
 
-
     semanticAnalyzer () = default;
 
     void printError ( size_t line,  size_t column, const std::string message) const;
+    void printWarning ( size_t line,  size_t column, const std::string message) const;
 
     std::any visitProg(teleidoscope_rulesParser::ProgContext *context) override;
 
@@ -106,6 +107,8 @@ class semanticAnalyzer : public teleidoscope_rulesVisitor {
     std::any visitBreakStatement(teleidoscope_rulesParser::BreakStatementContext *context) override;
 
     std::any visitNanLiteral(teleidoscope_rulesParser::NanLiteralContext *context) override;
+
+    std::any visitParenthesizedRvalue(teleidoscope_rulesParser::ParenthesizedRvalueContext *context) override;
 public:
 
 

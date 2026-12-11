@@ -106,7 +106,10 @@ class irGenerator : public teleidoscope_rulesVisitor {
     std::any visitBreakStatement(teleidoscope_rulesParser::BreakStatementContext *context) override;
 
     std::any visitNanLiteral(teleidoscope_rulesParser::NanLiteralContext *context) override;
+
+    std::any visitParenthesizedRvalue(teleidoscope_rulesParser::ParenthesizedRvalueContext *context) override;
 public:
+
 
 
     static irGenerator & getCodeGenVisitor();

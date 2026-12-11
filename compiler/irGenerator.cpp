@@ -3,6 +3,9 @@
 //
 
 #include "irGenerator.h"
+
+#include <llvm/ADT/PostOrderIterator.h>
+
 #include "utilities.h"
 #include "llvm/IR/Verifier.h"
 #include "llvm/IR/Type.h"
@@ -53,9 +56,10 @@ std::any irGenerator::visitDefinition(teleidoscope_rulesParser::DefinitionContex
         if (builder.GetInsertBlock()->getTerminator() != nullptr) break;
     }
 
-    if (builder.GetInsertBlock()->getTerminator() == nullptr)
-        builder.CreateRet(llvm::ConstantFP::get(llvm::Type::getDoubleTy(llvm_context), 0));
-
+    if (builder.GetInsertBlock()->getTerminator() == nullptr) {
+        auto *val = llvm::PoisonValue::get(signature->getReturnType());
+        builder.CreateRet(val);
+    }
     if (llvm::verifyFunction(*signature,&llvm::errs())) erroneous = true;
     variable_map.clear();
 
@@ -258,8 +262,15 @@ std::any irGenerator::visitReadStatement(teleidoscope_rulesParser::ReadStatement
 }
 
 std::any irGenerator::visitReturnStatement(teleidoscope_rulesParser::ReturnStatementContext *context) {
-    auto *val = utilities::any_cast<llvm::Value*>(visit(context->rvalue()));
-    builder.CreateRet(val);
+    if (context->rvalue() != nullptr) {
+        auto *val = utilities::any_cast<llvm::Value*>(visit(context->rvalue()));
+        builder.CreateRet(val);
+    }
+    else {
+        llvm::Type * retType = builder.GetInsertBlock()->getParent()->getReturnType();
+        auto *val = llvm::PoisonValue::get(retType);
+        builder.CreateRet(val);
+    }
     return {};
 }
 
@@ -390,4 +401,8 @@ std::any irGenerator::visitArguments(teleidoscope_rulesParser::ArgumentsContext 
 
 std::any irGenerator::visitParameters(teleidoscope_rulesParser::ParametersContext *context) {
     return {};
+}
+
+std::any irGenerator::visitParenthesizedRvalue(teleidoscope_rulesParser::ParenthesizedRvalueContext *context) {
+    return visit(context->rvalue());
 }

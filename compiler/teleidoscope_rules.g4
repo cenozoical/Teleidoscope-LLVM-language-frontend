@@ -6,7 +6,9 @@ grammar teleidoscope_rules;
 
 
 //lexical rules
-NUMBER: [+-]?[0-9]+('.'[0-9]+)?;
+PLUS: '+';
+MINUS: '-';
+NUMBER: [0-9]+('.'[0-9]+)?;
 ID: [a-zA-Z_][a-zA-Z0-9_]*;
 WS: [ \t]+ ->skip;
 STRING : '"' ( '\\"' | ~["\r\n\t] )* '"' ;
@@ -36,24 +38,25 @@ singleStatement: assignment #assignmentStatement
 | 'print' rvalue #printRvalue
 | 'print' STRING #printString
 | 'read' variable #readStatement
-| 'return' rvalue #returnStatement
+| 'return' (rvalue)? #returnStatement
 | 'continue' #continueStatement
 | 'break' #breakStatement
 ;
 rvalue returns [double literalValue]: variable #rvalueVar
 | 'nan' #nanLiteral
-| NUMBER #floatLiteral
+| (MINUS|PLUS)? NUMBER #floatLiteral
 | functionCall #rvalueCall
 |rvalue '/' rvalue #division
 | rvalue '*' rvalue #multiplication
-| rvalue '-' rvalue #subtraction
-| rvalue '+' rvalue #addition
+| rvalue MINUS rvalue #subtraction
+| rvalue PLUS rvalue #addition
 | rvalue '>=' rvalue #moreEqual
 | rvalue '<=' rvalue #lessEqual
 | rvalue '!=' rvalue #unequal
 | rvalue '==' rvalue #equal
 | rvalue '>' rvalue #moreThan
 | rvalue '<' rvalue #lessThan
+| '(' rvalue ')' #parenthesizedRvalue
 ;
 
 variable : ID;

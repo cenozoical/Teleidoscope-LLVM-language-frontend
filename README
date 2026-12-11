@@ -1,6 +1,6 @@
-This is the repository for Teleidoscope compiler.
+This is the repository for the Teleidoscope compiler.
 
-Inspired by LLVM.org Keleidoscope tutorial, Teleidoscope is a procedural language that supports real-number calculations. With Python-esque syntax, it features primitive read/print statements and more. 
+Inspired by LLVM.org Keleidoscope tutorial, Teleidoscope is a procedural language that supports real-number calculations. With Pythonic syntax, it features input/ooutput intrinsics, function overloading and more. 
 
 In this implementation it is realized as a statically linked language (linking it with other non-Teleidoscope-originated ELF files is allowed). Specifying the compiler target architecture is done by defining the MANUAL_TARGET_TRIPLE variable value in CMakeLists.txt (e.g. "aarch64-apple-darwin" for Apple Silicon (M1/M2/M3) macOS), otherwise it targets the architecture it runs on.
 
@@ -13,6 +13,3 @@ chmod +x llvm.sh
 sudo ./llvm.sh 18
 sudo apt-get install -y llvm-18-dev
 sudo apt install cmake
-
-
-
